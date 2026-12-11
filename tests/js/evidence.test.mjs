@@ -2,7 +2,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { dataUrlToBytes, formatIsoWithOffset } from "../../extension/lib/evidence.js";
+import {
+  buildMeta,
+  CAPTURE_METHOD,
+  dataUrlToBytes,
+  evidenceFolder,
+  formatIsoWithOffset,
+  jsonToBytes,
+} from "../../extension/lib/evidence.js";
 
 test("R1.4 수집 시각은 시간대를 포함한 ISO 8601이다 (한국 시간)", () => {
   const date = new Date("2026-12-12T05:03:27Z");
@@ -30,4 +37,39 @@ test("R1.1 dataUrlToBytes는 base64 data URL을 원래 바이트로 되돌린다
 test("R1.1 dataUrlToBytes는 base64가 아닌 값을 거부한다", () => {
   assert.throws(() => dataUrlToBytes("data:text/plain,hello"), /base64/);
   assert.throws(() => dataUrlToBytes("not a data url"), /base64/);
+});
+
+test("R3 폴더 이름은 evidence/<수집시각>_<짧은 해시>이고 `:`가 없다", () => {
+  const folder = evidenceFolder("2026-12-12T14:03:27+09:00", "1a2b3c4d5e6f".padEnd(64, "0"));
+  assert.equal(folder, "evidence/2026-12-12T14-03-27+09-00_1a2b3c4d");
+  assert.doesNotMatch(folder, /:/);
+});
+
+test("R4 meta.json에는 URL, 제목, 수집 시각, 두 파일 해시, 확장 버전, 수집 방식이 있다", () => {
+  const meta = buildMeta({
+    url: "http://localhost:8000/post-1.html",
+    title: "제목",
+    collectedAt: "2026-12-12T14:03:27+09:00",
+    extensionVersion: "0.1.0",
+    files: {
+      "capture.png": { sha256: "a".repeat(64), size: 10 },
+      "page.html": { sha256: "b".repeat(64), size: 20 },
+    },
+  });
+  assert.equal(meta.url, "http://localhost:8000/post-1.html");
+  assert.equal(meta.title, "제목");
+  assert.equal(meta.collected_at, "2026-12-12T14:03:27+09:00");
+  assert.equal(meta.extension_version, "0.1.0");
+  assert.equal(meta.capture_method, "visible area only");
+  assert.equal(meta.capture_method, CAPTURE_METHOD);
+  assert.equal(meta.files["capture.png"].sha256, "a".repeat(64));
+  assert.equal(meta.files["page.html"].sha256, "b".repeat(64));
+  assert.equal(meta.schema_version, 1);
+});
+
+test("R4 meta.json은 UTF-8 JSON으로 저장되고 한글이 그대로 읽힌다", () => {
+  const bytes = jsonToBytes({ title: "구.름.우.체.국" });
+  const text = new TextDecoder().decode(bytes);
+  assert.deepEqual(JSON.parse(text), { title: "구.름.우.체.국" });
+  assert.ok(text.endsWith("\n"));
 });

@@ -36,3 +36,51 @@ export function dataUrlToBytes(dataUrl) {
   }
   return bytes;
 }
+
+/** meta.json에 적는 수집 방식. 지금은 보이는 영역만 캡처한다. */
+export const CAPTURE_METHOD = "visible area only";
+
+/** meta.json 형식 버전. 형식이 바뀌면 올리고, 검증 스크립트가 이 값을 본다. */
+export const META_SCHEMA_VERSION = 1;
+
+/**
+ * 증거 묶음 폴더 경로 (R3). 예: evidence/2026-12-12T14-03-27+09-00_1a2b3c4d
+ * 파일 이름에 쓸 수 없는 `:`는 `-`로 바꾼다.
+ * @param {string} collectedAt 시간대를 포함한 ISO 8601
+ * @param {string} sha256 짧은 해시를 뽑을 64자리 해시
+ * @returns {string}
+ */
+export function evidenceFolder(collectedAt, sha256) {
+  return `evidence/${collectedAt.replaceAll(":", "-")}_${sha256.slice(0, 8)}`;
+}
+
+/**
+ * meta.json 내용 (R4).
+ * @param {object} input
+ * @param {string} input.url
+ * @param {string} input.title
+ * @param {string} input.collectedAt
+ * @param {string} input.extensionVersion
+ * @param {Record<string, { sha256: string, size: number }>} input.files 파일 이름 → 해시와 크기
+ * @returns {object}
+ */
+export function buildMeta({ url, title, collectedAt, extensionVersion, files }) {
+  return {
+    schema_version: META_SCHEMA_VERSION,
+    url,
+    title,
+    collected_at: collectedAt,
+    capture_method: CAPTURE_METHOD,
+    extension_version: extensionVersion,
+    files,
+  };
+}
+
+/**
+ * JSON을 사람이 읽기 좋은 UTF-8 바이트로 바꾼다.
+ * @param {unknown} value
+ * @returns {Uint8Array}
+ */
+export function jsonToBytes(value) {
+  return new TextEncoder().encode(`${JSON.stringify(value, null, 2)}\n`);
+}
