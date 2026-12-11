@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>잠들지않는 시계탑 수리공 1부 전권 모음 - 모의 자료실</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="mock-banner">
+      테스트용 모의 페이지입니다. 사이트, 작품, 업로더는 모두 가상입니다.
+    </div>
+    <header class="site"><a href="index.html">모의 자료실</a></header>
+
+    <main>
+      <article>
+        <h1>잠들지않는 시계탑 수리공 1부 전권 모음</h1>
+        <dl class="post-info">
+          <div><dt>번호</dt><dd>1044</dd></div>
+          <div><dt>올린이</dt><dd>tester-k</dd></div>
+          <div><dt>분류</dt><dd><span class="tag">웹툰</span></dd></div>
+          <div><dt>장르</dt><dd>스릴러 · 미스터리</dd></div>
+          <div><dt>포인트</dt><dd class="price">500P</dd></div>
+          <div><dt>올린 날</dt><dd>2026-12-10 02:47</dd></div>
+        </dl>
+
+        <!-- 일부러 긴 게시물: 화면에 보이는 부분만 캡처된다는 한계를 확인하는 용도 -->
+        <p>
+          멈춘 적 없는 도시의 시계탑이 처음으로 멈춘 밤, 수리공 한 명이 탑에 올라갑니다. 1부 1화부터
+          40화까지 회차별로 정리했습니다.
+        </p>
+        <h2>회차 목록</h2>
+        <ol id="episode-list"></ol>
+
+        <div class="file-box">
+          첨부 파일: clocktower_s1_ep01-40.zip (1.2GB) · 다운로드 시 500P 차감
+        </div>
+
+        <!-- 댓글은 페이지가 열린 뒤 스크립트로 그린다: 원본 소스와 수집 시점의 DOM이 다른 경우 -->
+        <section class="comments">
+          <h2>댓글 <span id="comment-count">0</span></h2>
+          <ul id="comment-list"></ul>
+        </section>
+      </article>
+    </main>
+
+    <footer>모의 자료실 · 기능 검증용 가상 페이지</footer>
+
+    <script>
+      const episodes = document.getElementById("episode-list");
+      for (let i = 1; i <= 40; i += 1) {
+        const item = document.createElement("li");
+        item.textContent = `${i}화 · clocktower_s1_ep${String(i).padStart(2, "0")}.jpg 묶음`;
+        episodes.append(item);
+      }
+
+      const comments = [
+        "톱니바퀴: 2부도 부탁드려요",
+        "새벽세시: 27화 파일이 깨져 있어요",
+        "회색고양이: 정주행합니다",
+      ];
+      const list = document.getElementById("comment-list");
+      for (const text of comments) {
+        const item = document.createElement("li");
+        item.textContent = text;
+        list.append(item);
+      }
+      document.getElementById("comment-count").textContent = String(comments.length);
+    </script>
+  </body>
+</html>
