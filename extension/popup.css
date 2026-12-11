@@ -1,0 +1,125 @@
+:root {
+  --ink: #1f2328;
+  --muted: #656d76;
+  --line: #d0d7de;
+  --surface: #f6f8fa;
+  --accent: #2f6f5e;
+  --accent-press: #255a4c;
+  --ok: #1a7f37;
+  --fail: #cf222e;
+  --info: #0969da;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 340px;
+  margin: 0;
+  padding: 16px;
+  font-family: system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+h1 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.hint {
+  margin: 2px 0 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.target {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.target p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.target-title {
+  font-weight: 600;
+}
+
+.target-url {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+#capture {
+  width: 100%;
+  padding: 10px 0;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    transform 120ms ease;
+}
+
+#capture:hover:not(:disabled) {
+  background: var(--accent-press);
+}
+
+#capture:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+#capture:focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+
+#capture:disabled {
+  background: #8c959f;
+  cursor: not-allowed;
+}
+
+.status {
+  min-height: 1.5em;
+  margin: 12px 0 0;
+}
+
+.status[data-kind="ok"] {
+  color: var(--ok);
+}
+
+.status[data-kind="fail"] {
+  color: var(--fail);
+}
+
+.status[data-kind="info"] {
+  color: var(--info);
+}
+
+.results {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.results:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #capture {
+    transition: none;
+  }
+}
