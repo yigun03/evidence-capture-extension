@@ -8,19 +8,21 @@
 3. `DECISIONS.md`: 지금까지 정한 것과 겪은 문제
 
 ## 작업 방식
-- `docs/tasks.md`에서 체크되지 않은 첫 Phase를 진행한다. Phase 하나가 이슈 하나, PR 하나다.
-- 시작할 때 최신 `main`에서 브랜치 `task/<Phase 번호>-<짧은 이름>`을 만든다 (예: `task/1-mock-pages`).
+- `docs/tasks.md`에서 체크되지 않은 첫 태스크를 진행한다.
+- **Phase 하나가 GitHub 마일스톤 하나, 태스크 하나가 이슈 하나**다. 기준 문서는 `tasks.md`이고, 이슈는 태스크 번호를 가리키기만 한다. 이슈 제목은 `[<태스크 번호>] <요약>`.
+- 시작할 때 최신 `main`에서 브랜치 `task/<태스크 번호>-<짧은 이름>`을 만든다 (예: `task/2.3-collect`).
+- PR은 태스크 하나에 하나가 기본이다. 따로 떼면 의미가 없을 만큼 붙어 있는 태스크만 한 PR로 묶고, 브랜치 이름은 첫 태스크 번호로 한다.
 - 시작 전에 관련 R#·N#을 확인하고, 구현 계획을 짧게 말한 뒤 진행한다.
-- 브랜치 안에서는 태스크 단위로 작게 커밋한다. 커밋 메시지: `타입: 요약` (feat, fix, docs, test, chore, ci)
+- 브랜치 안에서도 작게 커밋한다. 커밋 메시지: `타입: 요약` (feat, fix, docs, test, chore, ci)
 - 끝나면 테스트를 실행하고, `spec-reviewer` 서브에이전트로 관련 R#을 대조한 뒤 같은 브랜치에서 `tasks.md`를 `[x]`로 체크한다.
-- PR을 연다. 본문에 관련 R#, 바꾼 내용, spec-reviewer 결과 표, `Closes #<이슈 번호>`를 적는다. **CI가 통과하고 사용자가 확인한 뒤** squash로 머지한다.
+- PR을 연다. 제목은 `tasks <번호>: <요약>`, 본문에 관련 R#, 바꾼 내용, spec-reviewer 결과 표, `Closes #<이슈 번호>`를 적고 마일스톤을 단다. **CI가 통과하고 사용자가 확인한 뒤** squash로 머지한다.
 - 요구사항에 없는 기능은 만들기 전에 먼저 묻는다. 요구사항 자체를 바꿔야 하면 사용자에게 먼저 묻는다.
 - 결정이나 예상 밖의 문제가 생기면 `DECISIONS.md`에 바로 적는다. 실제로 겪은 것만 적는다.
 
 ## GitHub
 - **`yigun03` 계정만** 쓴다. 이 PC의 기본 git 사용자와 `gh` 활성 계정은 다른 계정이다.
   - 커밋 작성자는 저장소 로컬 설정(`git config user.name` = `yigun03`)으로 고정되어 있다. 커밋·푸시 전에 확인한다.
-  - `gh` 명령은 `GH_TOKEN=$(gh auth token --user yigun03) gh ...`로 실행한다.
+  - `gh` 명령과 `git push`·`git fetch`는 `export GH_TOKEN=$(gh auth token --user yigun03)` 뒤에 실행한다. 이 값이 없으면 `gh`의 git 인증 도우미가 yigun03 토큰을 찾지 못해 푸시가 실패한다.
   - 원격 주소는 `https://yigun03@github.com/yigun03/evidence-capture-extension.git`이다.
 - 커밋 메시지와 PR에 AI 도구 표시(`Co-Authored-By` 등)를 넣지 않는다.
 - `main`은 보호 브랜치다. 직접 푸시하지 않고 PR로만 바꾼다.
@@ -33,7 +35,7 @@
 | `.github/workflows/ci.yml` | PR과 `main` 푸시마다 `ruff check`, `ruff format --check`, `pytest`를 Python 3.11·3.14에서 실행한다 |
 
 - 훅이 실패를 알리면 다음 작업으로 넘어가지 말고 먼저 고친다. 테스트를 약화하거나 지워서 통과시키지 않는다.
-- spec-reviewer가 `미충족`을 낸 R#이 있으면 그 Phase를 완료로 체크하지 않는다.
+- spec-reviewer가 `미충족`을 낸 R#이 있으면 그 태스크를 완료로 체크하지 않는다.
 
 ## 명령어
 ```bash
