@@ -1,6 +1,7 @@
 // 채증 흐름. chrome API는 `api` 인자로 받으므로 Node에서 가짜 API로 테스트할 수 있다.
 
 import { dataUrlToBytes, formatIsoWithOffset } from "./evidence.js";
+import { sha256Hex } from "./hash.js";
 
 /**
  * 채증 대상 탭 안에서 실행되는 함수. chrome.scripting.executeScript가 이 함수만 떼어 탭에 넣는다.
@@ -51,5 +52,20 @@ export async function collect(tab, api) {
     png,
     // 저장하는 바이트와 해시하는 바이트를 같게 하려고 여기서 한 번만 UTF-8로 인코딩한다
     html: new TextEncoder().encode(page.html),
+  };
+}
+
+/** 증거 묶음 안의 파일 이름 */
+export const FILE_NAMES = Object.freeze({ capture: "capture.png", page: "page.html" });
+
+/**
+ * 저장할 두 파일의 SHA-256을 계산한다 (R2). 저장할 바이트를 그대로 넣는다.
+ * @param {Collected} collected
+ * @returns {Promise<Record<string, string>>} 파일 이름 → 16진수 해시
+ */
+export async function hashFiles(collected) {
+  return {
+    [FILE_NAMES.capture]: await sha256Hex(collected.png),
+    [FILE_NAMES.page]: await sha256Hex(collected.html),
   };
 }

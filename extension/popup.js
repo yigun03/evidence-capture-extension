@@ -1,6 +1,6 @@
 // 팝업: 채증할 탭을 보여 주고, "채증" 버튼과 상태 표시를 다룬다.
 
-import { collect, readPageInTab } from "./lib/capture.js";
+import { collect, FILE_NAMES, hashFiles, readPageInTab } from "./lib/capture.js";
 
 // activeTab 권한은 http(s) 페이지에서만 화면 캡처와 원문 읽기를 허용한다.
 // chrome://, 웹스토어, file://(별도 허용 필요) 페이지는 채증 대상에서 뺀다.
@@ -82,13 +82,16 @@ async function onCapture(tab) {
   showStatus("info", "수집 중…");
   try {
     const collected = await collect(tab, chromeApi);
-    showStatus("ok", "수집했습니다. (저장은 아직 연결되지 않았습니다)");
+    const hashes = await hashFiles(collected);
+    showStatus("ok", "수집하고 해시를 계산했습니다. (저장은 아직 연결되지 않았습니다)");
     showResults([
       ["화면 캡처", formatSize(collected.png.length)],
       ["URL", collected.url],
       ["제목", collected.title || "(제목 없음)"],
       ["수집 시각", collected.collectedAt],
       ["원문 HTML", formatSize(collected.html.length)],
+      ["캡처 SHA-256", hashes[FILE_NAMES.capture]],
+      ["원문 SHA-256", hashes[FILE_NAMES.page]],
     ]);
   } catch (error) {
     showStatus("fail", `수집하지 못했습니다: ${error.message}`);

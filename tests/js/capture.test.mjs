@@ -2,7 +2,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { collect } from "../../extension/lib/capture.js";
+import { createHash } from "node:crypto";
+
+import { collect, FILE_NAMES, hashFiles } from "../../extension/lib/capture.js";
 
 const TAB = { id: 7, windowId: 3, url: "http://localhost:8000/post-1.html", title: "탭 제목" };
 const PNG_DATA_URL = "data:image/png;base64,iVBORw0KGgo=";
@@ -69,4 +71,15 @@ test("R1.2 URL은 원문을 읽은 순간의 페이지 주소를 쓴다", async 
   });
   const result = await collect(TAB, api);
   assert.equal(result.url, movedUrl);
+});
+
+test("R2 해시는 저장할 바이트(PNG, UTF-8 HTML) 그대로 계산한다", async () => {
+  const { api } = fakeApi();
+  const collected = await collect(TAB, api);
+  const hashes = await hashFiles(collected);
+  const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
+
+  assert.deepEqual(Object.keys(hashes).sort(), [FILE_NAMES.capture, FILE_NAMES.page].sort());
+  assert.equal(hashes[FILE_NAMES.capture], sha(collected.png));
+  assert.equal(hashes[FILE_NAMES.page], sha(Buffer.from("<html><body>본문</body></html>", "utf8")));
 });
