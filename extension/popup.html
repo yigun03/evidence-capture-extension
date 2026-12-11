@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>채증</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <h1>채증</h1>
+      <p class="hint">지금 보이는 화면과 페이지 원문을 증거로 저장합니다.</p>
+    </header>
+
+    <section class="target" aria-label="채증할 페이지">
+      <p id="target-title" class="target-title">페이지 정보를 읽는 중…</p>
+      <p id="target-url" class="target-url"></p>
+    </section>
+
+    <button id="capture" type="button" disabled>채증</button>
+
+    <section class="status-area" aria-label="진행 상태">
+      <p id="status" class="status" role="status"></p>
+      <ul id="results" class="results"></ul>
+    </section>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
