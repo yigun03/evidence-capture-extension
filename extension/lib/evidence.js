@@ -61,10 +61,11 @@ export function evidenceFolder(collectedAt, sha256) {
  * @param {string} input.title
  * @param {string} input.collectedAt
  * @param {string} input.extensionVersion
- * @param {Record<string, { sha256: string, size: number }>} input.files 파일 이름 → 해시와 크기
+ * @param {Record<string, { sha256: string, size: number }>} input.files 실제로 저장한 파일 → 해시와 크기
+ * @param {{ item: string, message: string }[]} [input.errors] 실패한 항목과 이유 (R6). 없으면 빈 배열
  * @returns {object}
  */
-export function buildMeta({ url, title, collectedAt, extensionVersion, files }) {
+export function buildMeta({ url, title, collectedAt, extensionVersion, files, errors = [] }) {
   return {
     schema_version: META_SCHEMA_VERSION,
     url,
@@ -73,6 +74,7 @@ export function buildMeta({ url, title, collectedAt, extensionVersion, files }) 
     capture_method: CAPTURE_METHOD,
     extension_version: extensionVersion,
     files,
+    errors,
   };
 }
 

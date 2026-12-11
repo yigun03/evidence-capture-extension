@@ -65,6 +65,7 @@ test("R4 meta.json에는 URL, 제목, 수집 시각, 두 파일 해시, 확장 �
   assert.equal(meta.files["capture.png"].sha256, "a".repeat(64));
   assert.equal(meta.files["page.html"].sha256, "b".repeat(64));
   assert.equal(meta.schema_version, 1);
+  assert.deepEqual(meta.errors, [], "실패가 없으면 errors는 빈 배열");
 });
 
 test("R4 meta.json은 UTF-8 JSON으로 저장되고 한글이 그대로 읽힌다", () => {
