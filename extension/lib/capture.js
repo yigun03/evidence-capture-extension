@@ -46,7 +46,7 @@ export const FILE_NAMES = Object.freeze({
 /** 팝업과 meta.json에 쓰는 항목 ID와 이름 */
 export const ITEMS = Object.freeze({
   capture: { id: "capture", label: "화면 캡처" },
-  page: { id: "page", label: "페이지 원문·제목·URL" },
+  page: { id: "page", label: "페이지 원문 읽기" },
   save: { id: "save", label: "증거 저장" },
 });
 
@@ -162,7 +162,10 @@ export async function captureEvidence(tab, api) {
 
   const collected = await collect(tab, api);
   record(ITEMS.capture, collected.errors.capture);
-  record(ITEMS.page, collected.errors.page);
+  record(
+    ITEMS.page,
+    collected.errors.page && `${collected.errors.page} (URL·제목은 탭 정보로 대신 남겼습니다)`,
+  );
 
   const hashes = await hashFiles(collected);
   const files = [
@@ -207,18 +210,21 @@ export async function captureEvidence(tab, api) {
   }
   report.saved = true;
 
-  // meta.json에는 실제로 저장된 파일만 적고, 지금까지 실패한 항목을 errors로 남긴다
-  const meta = buildMeta({
-    url: collected.url,
-    title: collected.title,
-    collectedAt: collected.collectedAt,
-    extensionVersion: api.extensionVersion(),
-    files: savedFiles,
-    errors: items.filter((item) => !item.ok).map(({ id, error }) => ({ item: id, message: error })),
-  });
-  report.meta = meta;
+  // meta.json에는 실제로 저장된 파일만 적고, 지금까지 실패한 항목을 errors로 남긴다.
+  // 만드는 중에 나는 오류도 meta.json 항목의 실패로 보여 준다 (이미 저장한 파일이 있으므로).
   try {
+    const meta = buildMeta({
+      url: collected.url,
+      title: collected.title,
+      collectedAt: collected.collectedAt,
+      extensionVersion: api.extensionVersion(),
+      files: savedFiles,
+      errors: items
+        .filter((item) => !item.ok)
+        .map(({ id, error }) => ({ item: id, message: error })),
+    });
     await saveFile(api, jsonToBytes(meta), "application/json", folder, FILE_NAMES.meta);
+    report.meta = meta;
     record(saveItem(FILE_NAMES.meta));
   } catch (error) {
     record(saveItem(FILE_NAMES.meta), messageOf(error));

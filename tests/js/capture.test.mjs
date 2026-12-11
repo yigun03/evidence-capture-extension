@@ -249,3 +249,19 @@ test("R6 meta.json 저장이 실패하면 그 항목을 실패로 표시한다",
   assert.equal(itemById(report, "save:meta.json").ok, false);
   assert.match(itemById(report, "save:meta.json").error, /디스크/);
 });
+
+test("R6 meta.json을 만드는 중에 오류가 나도 이미 저장한 파일과 함께 실패를 보여 준다", async () => {
+  const { api } = fakeApi({
+    extensionVersion() {
+      throw new Error("manifest를 읽지 못했습니다");
+    },
+  });
+  const report = await captureEvidence(TAB, api);
+
+  assert.equal(report.ok, false);
+  assert.equal(report.saved, true);
+  assert.equal(itemById(report, "save:capture.png").ok, true);
+  assert.equal(itemById(report, "save:meta.json").ok, false);
+  assert.match(itemById(report, "save:meta.json").error, /manifest/);
+  assert.equal(report.meta, null);
+});

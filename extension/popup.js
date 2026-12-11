@@ -2,8 +2,8 @@
 
 import { captureEvidence, readPageInTab } from "./lib/capture.js";
 
-// activeTab 권한은 http(s) 페이지에서만 화면 캡처와 원문 읽기를 허용한다.
-// chrome://, 웹스토어, file://(별도 허용 필요) 페이지는 채증 대상에서 뺀다.
+// http(s)가 아닌 페이지(chrome://, file:// 등)에서는 버튼을 끈다 (R7).
+// 웹스토어처럼 https인데 브라우저가 막는 페이지는 버튼을 누른 뒤의 오류를 항목별로 보여 준다.
 const CAPTURABLE_PROTOCOLS = new Set(["http:", "https:"]);
 
 const els = {
@@ -130,11 +130,15 @@ function resultRow(label, value, ok) {
   const item = document.createElement("li");
   if (ok !== undefined) {
     item.dataset.ok = String(ok);
+    // 기호는 눈으로만 보고, 화면 낭독기에는 "성공"/"실패" 글자를 읽힌다
     const mark = document.createElement("span");
     mark.className = "result-mark";
     mark.textContent = ok ? "✓" : "✗";
-    mark.setAttribute("aria-label", ok ? "성공" : "실패");
-    item.append(mark);
+    mark.setAttribute("aria-hidden", "true");
+    const spoken = document.createElement("span");
+    spoken.className = "visually-hidden";
+    spoken.textContent = ok ? "성공: " : "실패: ";
+    item.append(mark, spoken);
   }
   const name = document.createElement("span");
   name.className = "result-label";
@@ -168,9 +172,9 @@ function summarize(report) {
   const failed = report.items.filter((item) => !item.ok).length;
   if (report.ok) return ["ok", "채증했습니다. 다운로드 폴더에 저장했습니다."];
   if (report.saved) {
-    return ["fail", `${failed}개 항목이 실패했습니다. 성공한 항목만 저장했습니다. 아래 ✗를 확인하세요.`];
+    return ["fail", `${failed}개 항목이 실패했습니다. 성공한 항목만 저장했습니다. 아래에서 실패한 항목을 확인하세요.`];
   }
-  return ["fail", "채증하지 못했습니다. 아래 ✗에서 이유를 확인하세요."];
+  return ["fail", "채증하지 못했습니다. 아래에서 실패 이유를 확인하세요."];
 }
 
 /** @param {chrome.tabs.Tab} tab */
