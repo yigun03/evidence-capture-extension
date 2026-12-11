@@ -20,7 +20,7 @@
 - [x] 2.1 `manifest.json` (MV3, 권한 3개, 팝업 지정) (N1). 완료 기준: `chrome://extensions`에서 오류 없이 로드된다 (`popup.html`은 2.2에서 만들므로 아이콘을 눌렀을 때의 동작은 보지 않는다)
 - [x] 2.2 팝업 UI: "채증" 버튼, 상태 표시 영역 (R1, R7)
 - [x] 2.3 캡처 + URL + 제목 + 시각 + HTML 수집 (R1.1~R1.5)
-- [ ] 2.4 SHA-256 계산 `lib/hash.js` (R2)
+- [x] 2.4 SHA-256 계산 `lib/hash.js` (R2)
 - [ ] 2.5 `meta.json` 생성과 파일 3개 다운로드 (R3, R4)
 - [ ] 2.6 실패 항목 표시 (R6, R7)
 - [ ] 2.7 CI에 확장 검사 추가: `manifest.json` 형식, JS 문법 검사
