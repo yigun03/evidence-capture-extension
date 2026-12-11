@@ -32,3 +32,24 @@ jobs:
       - name: Test
         # Phase 3(tasks 3.2)에서 테스트가 생기기 전까지는 "테스트 없음"(exit 5)을 통과로 본다
         run: pytest || [ $? -eq 5 ]
+
+  extension:
+    name: extension (Node 24)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - name: manifest.json 검사 (MV3, 권한 3개 = N1)
+        run: node tools/check_manifest.mjs extension/manifest.json
+      - name: JS 문법 검사
+        # 검사할 파일이 0개면 조용히 통과하지 않고 실패한다
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find extension tools -type f \( -name '*.js' -o -name '*.mjs' \) -print0)
+          [ "${#files[@]}" -gt 0 ] || { echo "검사할 JS 파일이 없습니다"; exit 1; }
+          for f in "${files[@]}"; do node --check "$f"; done
+          echo "JS ${#files[@]}개 문법 통과"
+      - name: JS 테스트
+        run: node --test "tests/js/*.test.mjs"

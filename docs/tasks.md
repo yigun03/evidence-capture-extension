@@ -23,7 +23,7 @@
 - [x] 2.4 SHA-256 계산 `lib/hash.js` (R2)
 - [x] 2.5 `meta.json` 생성과 파일 3개 다운로드 (R3, R4)
 - [x] 2.6 실패 항목 표시 (R6, R7)
-- [ ] 2.7 CI에 확장 검사 추가: `manifest.json` 형식, JS 문법 검사
+- [x] 2.7 CI에 확장 검사 추가: `manifest.json` 형식, JS 문법 검사. 완료 기준: `tools/check_manifest.mjs`가 MV3·name·version·팝업 파일·권한 3개·넓은 접근 키 없음을 검사하고, JS 문법 검사(파일 0개면 실패)와 `node --test`가 CI `extension` job에서 통과한다
 - 완료 기준: 모의 페이지에서 버튼을 누르면 폴더 하나에 파일 3개가 생기고, 팝업에 성공 메시지가 뜬다
 
 ## Phase 3. 검증 스크립트와 README (R5)
