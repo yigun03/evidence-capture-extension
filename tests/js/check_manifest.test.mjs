@@ -17,14 +17,22 @@ test("N1 권한이 하나라도 늘면 실패한다", () => {
   assert.match(checkManifest(manifest, exists).join("\n"), /N1/);
 });
 
-test("N1 host_permissions나 content_scripts가 있으면 실패한다", () => {
-  for (const key of ["host_permissions", "content_scripts"]) {
+test("N1 넓은 접근을 주는 키가 하나라도 있으면 실패한다", () => {
+  const keys = [
+    "host_permissions",
+    "optional_permissions",
+    "optional_host_permissions",
+    "content_scripts",
+    "externally_connectable",
+    "web_accessible_resources",
+  ];
+  for (const key of keys) {
     const manifest = { ...REAL, [key]: ["<all_urls>"] };
     assert.match(checkManifest(manifest, exists).join("\n"), new RegExp(key));
   }
 });
 
-test("MV3가 아니거나 팝업 파일이 없으면 실패한다", () => {
+test("2.7 MV3가 아니거나 팝업 파일이 없으면 실패한다", () => {
   assert.match(checkManifest({ ...REAL, manifest_version: 2 }, exists).join("\n"), /3이 아닙니다/);
   assert.match(checkManifest(REAL, () => false).join("\n"), /팝업 파일이 없습니다/);
 });

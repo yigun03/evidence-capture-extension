@@ -44,6 +44,12 @@ jobs:
       - name: manifest.json 검사 (MV3, 권한 3개 = N1)
         run: node tools/check_manifest.mjs extension/manifest.json
       - name: JS 문법 검사
-        run: find extension tools -name '*.js' -o -name '*.mjs' | xargs -n1 node --check
+        # 검사할 파일이 0개면 조용히 통과하지 않고 실패한다
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find extension tools -type f \( -name '*.js' -o -name '*.mjs' \) -print0)
+          [ "${#files[@]}" -gt 0 ] || { echo "검사할 JS 파일이 없습니다"; exit 1; }
+          for f in "${files[@]}"; do node --check "$f"; done
+          echo "JS ${#files[@]}개 문법 통과"
       - name: JS 테스트
         run: node --test "tests/js/*.test.mjs"

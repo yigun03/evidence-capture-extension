@@ -8,12 +8,17 @@ import { fileURLToPath } from "node:url";
 /** N1: 허용하는 권한. 늘리려면 요구사항과 이 목록을 함께 바꿔야 한다. */
 export const ALLOWED_PERMISSIONS = ["activeTab", "downloads", "scripting"];
 
-/** 넓은 접근을 주는 키. 하나라도 있으면 N1 위반이다. */
+/**
+ * 넓은 접근을 주는 키. 하나라도 있으면 N1 위반이다.
+ * 아래 두 개는 권한은 아니지만 웹 페이지가 확장에 닿는 길을 열므로 같이 막는다.
+ */
 const FORBIDDEN_KEYS = [
   "host_permissions",
   "optional_permissions",
   "optional_host_permissions",
   "content_scripts",
+  "externally_connectable",
+  "web_accessible_resources",
 ];
 
 /**
