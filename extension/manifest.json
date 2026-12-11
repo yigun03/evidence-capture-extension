@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Evidence Capture",
+  "version": "0.1.0",
+  "description": "현재 탭의 화면 캡처, URL, 제목, 수집 시각, 원문 HTML을 저장하고 SHA-256 해시를 남깁니다.",
+  "permissions": ["activeTab", "scripting", "downloads"],
+  "action": {
+    "default_title": "채증",
+    "default_popup": "popup.html"
+  }
+}
