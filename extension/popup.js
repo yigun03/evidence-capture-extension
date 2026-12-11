@@ -1,6 +1,6 @@
 // 팝업: 채증할 탭을 보여 주고, "채증" 버튼과 상태 표시를 다룬다.
 
-import { captureEvidence, FILE_NAMES, readPageInTab } from "./lib/capture.js";
+import { captureEvidence, readPageInTab } from "./lib/capture.js";
 
 // activeTab 권한은 http(s) 페이지에서만 화면 캡처와 원문 읽기를 허용한다.
 // chrome://, 웹스토어, file://(별도 허용 필요) 페이지는 채증 대상에서 뺀다.
@@ -120,18 +120,57 @@ function formatSize(bytes) {
   return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
 }
 
-/** @param {[string, string][]} rows 항목 이름과 값 */
-function showResults(rows) {
-  els.results.replaceChildren(
-    ...rows.map(([label, value]) => {
-      const item = document.createElement("li");
-      const name = document.createElement("span");
-      name.className = "result-label";
-      name.textContent = label;
-      item.append(name, ` ${value}`);
-      return item;
-    }),
-  );
+/**
+ * 결과 목록 한 줄. ok가 true/false면 앞에 ✓/✗ 표시를 붙인다.
+ * @param {string} label
+ * @param {string} value
+ * @param {boolean} [ok]
+ */
+function resultRow(label, value, ok) {
+  const item = document.createElement("li");
+  if (ok !== undefined) {
+    item.dataset.ok = String(ok);
+    const mark = document.createElement("span");
+    mark.className = "result-mark";
+    mark.textContent = ok ? "✓" : "✗";
+    mark.setAttribute("aria-label", ok ? "성공" : "실패");
+    item.append(mark);
+  }
+  const name = document.createElement("span");
+  name.className = "result-label";
+  name.textContent = label;
+  item.append(name);
+  if (value) item.append(` ${value}`);
+  return item;
+}
+
+/**
+ * 항목별 성공/실패(R6)와 수집한 값을 보여 준다.
+ * @param {import("./lib/capture.js").CaptureReport} report
+ */
+function showReport(report) {
+  const { collected, hashes } = report;
+  const rows = report.items.map((item) => resultRow(item.label, item.error ?? "", item.ok));
+  if (report.folder && report.saved) rows.push(resultRow("저장 위치", `${report.folder}/`));
+  rows.push(resultRow("URL", collected.url));
+  rows.push(resultRow("제목", collected.title || "(제목 없음)"));
+  rows.push(resultRow("수집 시각", collected.collectedAt));
+  if (collected.png) rows.push(resultRow("화면 크기", formatSize(collected.png.length)));
+  if (collected.html) rows.push(resultRow("원문 크기", formatSize(collected.html.length)));
+  for (const [name, sha256] of Object.entries(hashes)) {
+    rows.push(resultRow(`${name} SHA-256`, sha256));
+  }
+  els.results.replaceChildren(...rows);
+}
+
+/** @param {import("./lib/capture.js").CaptureReport} report */
+function summarize(report) {
+  const failed = report.items.filter((item) => !item.ok).length;
+  if (report.ok) return ["ok", "채증했습니다. 다운로드 폴더에 저장했습니다."];
+  if (report.saved) {
+    return ["fail", `${failed}개 항목이 실패했습니다. 성공한 항목만 저장했습니다. 아래 ✗를 확인하세요.`];
+  }
+  return ["fail", "채증하지 못했습니다. 아래 ✗에서 이유를 확인하세요."];
 }
 
 /** @param {chrome.tabs.Tab} tab */
@@ -140,20 +179,12 @@ async function onCapture(tab) {
   els.results.replaceChildren();
   showStatus("info", "수집 중…");
   try {
-    const { collected, hashes, folder } = await captureEvidence(tab, chromeApi);
-    showStatus("ok", "채증했습니다. 다운로드 폴더에 저장했습니다.");
-    showResults([
-      ["저장 위치", `${folder}/`],
-      ["화면 캡처", formatSize(collected.png.length)],
-      ["URL", collected.url],
-      ["제목", collected.title || "(제목 없음)"],
-      ["수집 시각", collected.collectedAt],
-      ["원문 HTML", formatSize(collected.html.length)],
-      ["캡처 SHA-256", hashes[FILE_NAMES.capture]],
-      ["원문 SHA-256", hashes[FILE_NAMES.page]],
-    ]);
+    const report = await captureEvidence(tab, chromeApi);
+    showStatus(...summarize(report));
+    showReport(report);
   } catch (error) {
-    showStatus("fail", `채증하지 못했습니다: ${error.message}`);
+    // 항목별로 잡지 못한 예상 밖의 오류
+    showStatus("fail", `채증 중 예상하지 못한 오류가 났습니다: ${error.message}`);
   } finally {
     els.button.disabled = false;
   }

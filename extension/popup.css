@@ -129,6 +129,20 @@ h1 {
   font-weight: 600;
 }
 
+.result-mark {
+  display: inline-block;
+  width: 1.2em;
+  font-weight: 700;
+}
+
+.results li[data-ok="true"] .result-mark {
+  color: var(--ok);
+}
+
+.results li[data-ok="false"] {
+  color: var(--fail);
+}
+
 @media (prefers-reduced-motion: reduce) {
   #capture {
     transition: none;
