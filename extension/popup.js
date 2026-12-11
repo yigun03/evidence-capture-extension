@@ -59,8 +59,13 @@ function waitForDownload(downloadId) {
       }
     };
     const check = async () => {
-      const [item] = await chrome.downloads.search({ id: downloadId });
-      if (item) finish(item);
+      try {
+        const [item] = await chrome.downloads.search({ id: downloadId });
+        if (item) finish(item);
+      } catch (error) {
+        cleanup();
+        reject(new Error(`내려받기 상태를 확인하지 못했습니다: ${error.message}`));
+      }
     };
     const onChanged = (delta) => {
       if (delta.id === downloadId && delta.state) check();

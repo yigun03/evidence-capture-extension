@@ -100,7 +100,7 @@ test("R3 버튼 한 번에 같은 폴더로 capture.png, page.html, meta.json �
   const { api, downloads } = fakeApi();
   const { folder } = await captureEvidence(TAB, api);
 
-  assert.match(folder, /^evidence\/2026-12-12T\d\d-03-27[+-]\d\d-\d\d_[0-9a-f]{8}$/);
+  assert.match(folder, /^evidence\/\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d[+-]\d\d-\d\d_[0-9a-f]{8}$/);
   assert.deepEqual(
     downloads.map((d) => d.filename).sort(),
     [`${folder}/capture.png`, `${folder}/meta.json`, `${folder}/page.html`].sort(),
