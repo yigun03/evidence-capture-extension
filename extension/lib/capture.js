@@ -5,17 +5,22 @@ import { dataUrlToBytes, formatIsoWithOffset } from "./evidence.js";
 /**
  * 채증 대상 탭 안에서 실행되는 함수. chrome.scripting.executeScript가 이 함수만 떼어 탭에 넣는다.
  * 그래서 바깥 변수나 import를 쓰면 안 된다.
- * @returns {{ title: string, html: string }}
+ * URL도 원문과 같은 순간에 읽는다. 스크립트로 주소를 바꾸는 페이지에서도 URL과 원문이 어긋나지 않게 한다.
+ * @returns {{ url: string, title: string, html: string }}
  */
 export function readPageInTab() {
-  return { title: document.title, html: document.documentElement.outerHTML };
+  return {
+    url: location.href,
+    title: document.title,
+    html: document.documentElement.outerHTML,
+  };
 }
 
 /**
  * @typedef {object} CaptureApi
  * @property {() => Date} now
  * @property {(windowId: number) => Promise<string>} captureVisibleTab PNG data URL을 돌려준다
- * @property {(tabId: number) => Promise<{ title: string, html: string }>} readPage
+ * @property {(tabId: number) => Promise<{ url: string, title: string, html: string }>} readPage
  */
 
 /**
@@ -39,7 +44,8 @@ export async function collect(tab, api) {
   const png = dataUrlToBytes(await api.captureVisibleTab(tab.windowId));
   const page = await api.readPage(tab.id);
   return {
-    url: tab.url,
+    // 원문을 읽은 순간의 주소. 페이지에서 못 읽었으면 팝업을 열 때의 탭 주소를 쓴다
+    url: page.url || tab.url,
     title: page.title,
     collectedAt,
     png,

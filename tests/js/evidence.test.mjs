@@ -22,12 +22,12 @@ test("R1.4 시간대를 바꿔 날짜가 넘어가도 같은 순간을 가리킨
   assert.equal(new Date(text).getTime(), date.getTime());
 });
 
-test("dataUrlToBytes는 base64 data URL을 원래 바이트로 되돌린다", () => {
+test("R1.1 dataUrlToBytes는 base64 data URL을 원래 바이트로 되돌린다", () => {
   const bytes = dataUrlToBytes("data:image/png;base64,iVBORw0KGgo=");
   assert.deepEqual([...bytes], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 });
 
-test("dataUrlToBytes는 base64가 아닌 값을 거부한다", () => {
+test("R1.1 dataUrlToBytes는 base64가 아닌 값을 거부한다", () => {
   assert.throws(() => dataUrlToBytes("data:text/plain,hello"), /base64/);
   assert.throws(() => dataUrlToBytes("not a data url"), /base64/);
 });

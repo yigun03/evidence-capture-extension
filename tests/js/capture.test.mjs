@@ -17,7 +17,11 @@ function fakeApi(overrides = {}) {
     },
     async readPage(tabId) {
       calls.push(["readPage", tabId]);
-      return { title: "유리등대의 마지막겨울", html: "<html><body>본문</body></html>" };
+      return {
+        url: TAB.url,
+        title: "유리등대의 마지막겨울",
+        html: "<html><body>본문</body></html>",
+      };
     },
     ...overrides,
   };
@@ -47,11 +51,22 @@ test("R1.5 원문 HTML은 UTF-8 바이트로 돌려준다 (한글 포함)", asyn
   assert.equal(new TextDecoder().decode(result.html), "<html><body>본문</body></html>");
 });
 
-test("화면 캡처가 실패하면 오류를 숨기지 않고 던진다", async () => {
+test("R7 화면 캡처가 막히면 오류를 숨기지 않고 던진다", async () => {
   const { api } = fakeApi({
     async captureVisibleTab() {
       throw new Error("Cannot access contents of the page");
     },
   });
   await assert.rejects(collect(TAB, api), /Cannot access/);
+});
+
+test("R1.2 URL은 원문을 읽은 순간의 페이지 주소를 쓴다", async () => {
+  const movedUrl = "http://localhost:8000/post-1.html#comments";
+  const { api } = fakeApi({
+    async readPage() {
+      return { url: movedUrl, title: "제목", html: "<html></html>" };
+    },
+  });
+  const result = await collect(TAB, api);
+  assert.equal(result.url, movedUrl);
 });
