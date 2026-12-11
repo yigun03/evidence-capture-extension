@@ -53,8 +53,13 @@ async function init() {
     return;
   }
 
-  els.title.textContent = tab?.title || "(제목 없음)";
-  els.url.textContent = tab?.url || "";
+  // 제한된 페이지(chrome:// 등)에서는 activeTab 권한이 생기지 않아 url과 title이 비어 온다.
+  if (!tab?.url) {
+    els.title.textContent = "(이 페이지의 정보는 읽을 수 없습니다)";
+  } else {
+    els.title.textContent = tab.title || "(제목 없음)";
+    els.url.textContent = tab.url;
+  }
 
   if (!isCapturable(tab?.url)) {
     showStatus("fail", "이 페이지는 채증할 수 없습니다. http 또는 https 페이지에서 열어 주세요.");
