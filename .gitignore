@@ -1,0 +1,17 @@
+# 수집 결과물 (로컬 테스트용)
+evidence/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# 비밀값
+.env
+
+# OS / 에디터
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
