@@ -32,7 +32,7 @@
 |---|---|
 | `.claude/hooks/run_pytest.py` | `.py` 파일을 고치면 pytest를 자동 실행하고, 실패하면 결과를 돌려준다 |
 | `.claude/agents/spec-reviewer.md` | 코드를 고치지 않고 구현·테스트를 `requirements.md`와 대조해 R#별 충족/부분/미충족 표를 낸다 |
-| `.github/workflows/ci.yml` | PR과 `main` 푸시마다 `ruff check`, `ruff format --check`, `pytest`를 Python 3.11·3.14에서 실행한다 |
+| `.github/workflows/ci.yml` | PR과 `main` 푸시마다 두 job을 돌린다. `test`: `ruff check`, `ruff format --check`, `pytest`를 Python 3.11·3.14에서. `extension`: `tools/check_manifest.mjs`(MV3, 권한 3개 = N1), JS 문법 검사, `node --test`를 Node 24에서 |
 
 - 훅이 실패를 알리면 다음 작업으로 넘어가지 말고 먼저 고친다. 테스트를 약화하거나 지워서 통과시키지 않는다.
 - spec-reviewer가 `미충족`을 낸 R#이 있으면 그 태스크를 완료로 체크하지 않는다.
@@ -40,7 +40,9 @@
 ## 명령어
 ```bash
 pip install -r requirements-dev.txt          # 개발 도구 (pytest, ruff)
-pytest                                       # 테스트
+pytest                                       # Python 테스트
+node --test "tests/js/*.test.mjs"             # JS 테스트 (Node 내장, 의존성 없음)
+node tools/check_manifest.mjs extension/manifest.json  # manifest·권한 검사
 ruff check . && ruff format .                # 린트
 python -m http.server 8000 -d mock-pages     # 모의 페이지 띄우기
 python tools/verify.py <증거 폴더>            # 해시 검증
@@ -56,7 +58,8 @@ python tools/verify.py <증거 폴더>            # 해시 검증
 - Python은 표준 라이브러리만 쓴다 (Phase 4 백엔드 제외). 함수에 타입 힌트를 단다.
 
 ## 테스트 원칙
-- Python 테스트에는 검증하는 요구사항을 `@pytest.mark.req("R5")`처럼 표시한다. spec-reviewer가 이 표시를 쓴다.
+- Python 테스트에는 검증하는 요구사항을 `@pytest.mark.req("R5")`처럼 표시한다. JS 테스트는 테스트 이름을 요구사항 ID로 시작한다 (`test("R6 ...")`). spec-reviewer가 이 표시를 쓴다.
+- 확장 코드에서 chrome API를 쓰는 부분은 `popup.js`에만 두고, 흐름(`lib/capture.js`)은 `api` 인자로 받아 Node에서 가짜 API로 테스트한다.
 - 확장 기능을 바꾸면 `mock-pages`에서 직접 눌러 보고 결과 폴더를 `tools/verify.py`로 확인한다.
 
 ## 절대 하지 말 것
