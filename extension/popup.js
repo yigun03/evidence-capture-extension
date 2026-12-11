@@ -1,5 +1,7 @@
 // 팝업: 채증할 탭을 보여 주고, "채증" 버튼과 상태 표시를 다룬다.
 
+import { collect, readPageInTab } from "./lib/capture.js";
+
 // activeTab 권한은 http(s) 페이지에서만 화면 캡처와 원문 읽기를 허용한다.
 // chrome://, 웹스토어, file://(별도 허용 필요) 페이지는 채증 대상에서 뺀다.
 const CAPTURABLE_PROTOCOLS = new Set(["http:", "https:"]);
@@ -38,9 +40,61 @@ function isCapturable(url) {
   }
 }
 
-async function onCapture() {
-  // 수집은 tasks 2.3에서 연결한다.
-  showStatus("info", "수집 기능은 아직 연결되지 않았습니다.");
+/** 실제 chrome API를 capture.js가 쓰는 모양으로 묶는다. */
+const chromeApi = {
+  now: () => new Date(),
+  captureVisibleTab: (windowId) => chrome.tabs.captureVisibleTab(windowId, { format: "png" }),
+  async readPage(tabId) {
+    const [injection] = await chrome.scripting.executeScript({
+      target: { tabId },
+      func: readPageInTab,
+    });
+    if (!injection?.result) {
+      throw new Error("페이지에서 원문을 읽지 못했습니다");
+    }
+    return injection.result;
+  },
+};
+
+/** @param {number} bytes */
+function formatSize(bytes) {
+  return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
+}
+
+/** @param {[string, string][]} rows 항목 이름과 값 */
+function showResults(rows) {
+  els.results.replaceChildren(
+    ...rows.map(([label, value]) => {
+      const item = document.createElement("li");
+      const name = document.createElement("span");
+      name.className = "result-label";
+      name.textContent = label;
+      item.append(name, ` ${value}`);
+      return item;
+    }),
+  );
+}
+
+/** @param {chrome.tabs.Tab} tab */
+async function onCapture(tab) {
+  els.button.disabled = true;
+  els.results.replaceChildren();
+  showStatus("info", "수집 중…");
+  try {
+    const collected = await collect(tab, chromeApi);
+    showStatus("ok", "수집했습니다. (저장은 아직 연결되지 않았습니다)");
+    showResults([
+      ["화면 캡처", formatSize(collected.png.length)],
+      ["URL", collected.url],
+      ["제목", collected.title || "(제목 없음)"],
+      ["수집 시각", collected.collectedAt],
+      ["원문 HTML", formatSize(collected.html.length)],
+    ]);
+  } catch (error) {
+    showStatus("fail", `수집하지 못했습니다: ${error.message}`);
+  } finally {
+    els.button.disabled = false;
+  }
 }
 
 async function init() {
@@ -67,7 +121,7 @@ async function init() {
   }
 
   els.button.disabled = false;
-  els.button.addEventListener("click", onCapture);
+  els.button.addEventListener("click", () => onCapture(tab));
 }
 
 init();

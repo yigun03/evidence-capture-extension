@@ -118,6 +118,17 @@ h1 {
   display: none;
 }
 
+.results li {
+  padding: 4px 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+}
+
+.result-label {
+  font-weight: 600;
+}
+
 @media (prefers-reduced-motion: reduce) {
   #capture {
     transition: none;
