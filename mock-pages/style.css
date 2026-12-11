@@ -1,0 +1,135 @@
+:root {
+  --ink: #1f2328;
+  --muted: #656d76;
+  --line: #d0d7de;
+  --bg: #f6f8fa;
+  --accent: #2f6f5e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.6;
+}
+
+.mock-banner {
+  padding: 6px 16px;
+  font-size: 13px;
+  text-align: center;
+  color: #6a4b00;
+  background: #fff4d6;
+  border-bottom: 1px solid #ecd9a3;
+}
+
+header.site {
+  padding: 14px 24px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+header.site a {
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+main {
+  max-width: 760px;
+  margin: 24px auto;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: 22px;
+}
+
+table.board {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+table.board th,
+table.board td {
+  padding: 10px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+table.board th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.post-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 20px;
+  padding: 0 0 12px;
+  font-size: 14px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.post-info dt {
+  font-weight: 600;
+}
+
+.post-info dd {
+  margin: 0 8px 0 4px;
+}
+
+.post-info div {
+  display: flex;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0 8px;
+  font-size: 13px;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+}
+
+.price {
+  font-weight: 700;
+  color: #b3261e;
+}
+
+.file-box {
+  margin: 20px 0;
+  padding: 12px 16px;
+  font-size: 14px;
+  background: var(--bg);
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+}
+
+.comments {
+  margin-top: 32px;
+  font-size: 14px;
+}
+
+.comments li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+footer {
+  margin: 24px 0;
+  font-size: 13px;
+  text-align: center;
+  color: var(--muted);
+}
