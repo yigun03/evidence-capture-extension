@@ -22,7 +22,7 @@
 ## GitHub
 - **`yigun03` 계정만** 쓴다. 이 PC의 기본 git 사용자와 `gh` 활성 계정은 다른 계정이다.
   - 커밋 작성자는 저장소 로컬 설정(`git config user.name` = `yigun03`)으로 고정되어 있다. 커밋·푸시 전에 확인한다.
-  - `gh` 명령은 `GH_TOKEN=$(gh auth token --user yigun03) gh ...`로 실행한다.
+  - `gh` 명령과 `git push`·`git fetch`는 `export GH_TOKEN=$(gh auth token --user yigun03)` 뒤에 실행한다. 이 값이 없으면 `gh`의 git 인증 도우미가 yigun03 토큰을 찾지 못해 푸시가 실패한다.
   - 원격 주소는 `https://yigun03@github.com/yigun03/evidence-capture-extension.git`이다.
 - 커밋 메시지와 PR에 AI 도구 표시(`Co-Authored-By` 등)를 넣지 않는다.
 - `main`은 보호 브랜치다. 직접 푸시하지 않고 PR로만 바꾼다.
