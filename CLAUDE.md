@@ -58,7 +58,7 @@ python tools/verify.py <증거 폴더>            # 해시 검증
 - Python은 표준 라이브러리만 쓴다 (Phase 4 백엔드 제외). 함수에 타입 힌트를 단다.
 
 ## 테스트 원칙
-- Python 테스트에는 검증하는 요구사항을 `@pytest.mark.req("R5")`처럼 표시한다. JS 테스트는 테스트 이름을 요구사항 ID로 시작한다 (`test("R6 ...")`). spec-reviewer가 이 표시를 쓴다.
+- Python 테스트에는 검증하는 요구사항을 `@pytest.mark.req("R5")`처럼 표시한다. JS 테스트는 테스트 이름을 요구사항 ID로 시작한다 (`test("R6 ...")`). 요구사항 ID가 없는 검사는 태스크 번호로 시작한다 (`test("2.7 ...")`). spec-reviewer가 이 표시를 쓴다.
 - 확장 코드에서 chrome API를 쓰는 부분은 `popup.js`에만 두고, 흐름(`lib/capture.js`)은 `api` 인자로 받아 Node에서 가짜 API로 테스트한다.
 - 확장 기능을 바꾸면 `mock-pages`에서 직접 눌러 보고 결과 폴더를 `tools/verify.py`로 확인한다.
 
